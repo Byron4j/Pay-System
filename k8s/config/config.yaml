@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pay-config
+  namespace: pay-system
+data:
+  db.url: "jdbc:mysql://mysql-master:3306/pay_system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai"
+  redis.host: "redis-cluster"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pay-secret
+  namespace: pay-system
+type: Opaque
+stringData:
+  db.username: "pay"
+  db.password: "changeme"
+  encryption.key: "changeme_32bytes_key_here!!!"

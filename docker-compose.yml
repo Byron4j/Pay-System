@@ -1,0 +1,190 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0.35
+    container_name: pay-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: pay_system
+      MYSQL_USER: pay
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-pay123}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docs/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./docs/schema_extension.sql:/docker-entrypoint-initdb.d/02-schema-extension.sql
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pay-network
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: pay-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pay-network
+
+  pay-gateway:
+    build: ./pay-gateway
+    container_name: pay-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pay_system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: pay
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-pay123}
+      SPRING_REDIS_HOST: redis
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pay-network
+
+  pay-merchant:
+    build: ./pay-merchant
+    container_name: pay-merchant
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pay_system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: pay
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-pay123}
+      SPRING_REDIS_HOST: redis
+      PAY_ENCRYPTION_KEY: ${PAY_ENCRYPTION_KEY:-PaySystem!2024!!}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pay-network
+
+  pay-order:
+    build: ./pay-order
+    container_name: pay-order
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pay_system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: pay
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-pay123}
+      SPRING_REDIS_HOST: redis
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pay-network
+
+  pay-payment:
+    build: ./pay-payment
+    container_name: pay-payment
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pay_system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: pay
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-pay123}
+      SPRING_REDIS_HOST: redis
+      PAY_ENCRYPTION_KEY: ${PAY_ENCRYPTION_KEY:-PaySystem!2024!!}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pay-network
+
+  pay-recon:
+    build: ./pay-recon
+    container_name: pay-recon
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pay_system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: pay
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-pay123}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - pay-network
+
+  pay-settlement:
+    build: ./pay-settlement
+    container_name: pay-settlement
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pay_system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: pay
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-pay123}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - pay-network
+
+  pay-risk:
+    build: ./pay-risk
+    container_name: pay-risk
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pay_system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: pay
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-pay123}
+      SPRING_REDIS_HOST: redis
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pay-network
+
+  pay-admin:
+    build: ./pay-admin
+    container_name: pay-admin
+    ports:
+      - "8087:8087"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pay_system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: pay
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-pay123}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - pay-network
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  pay-network:
+    driver: bridge

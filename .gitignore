@@ -1,0 +1,14 @@
+target/
+*.class
+*.jar
+*.war
+*.iml
+.idea/
+.vscode/
+*.log
+logs/*.log
+.DS_Store
+Thumbs.db
+.attach_pid*
+hs_err_pid*
+/.mvn/

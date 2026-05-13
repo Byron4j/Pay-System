@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pay-payment
+  namespace: pay-system
+  labels:
+    app: pay-payment
+spec:
+  selector:
+    app: pay-payment
+  ports:
+  - port: 8083
+    targetPort: 8083
+    protocol: TCP
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pay-order
+  namespace: pay-system
+  labels:
+    app: pay-order
+spec:
+  selector:
+    app: pay-order
+  ports:
+  - port: 8082
+    targetPort: 8082
+    protocol: TCP
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pay-merchant
+  namespace: pay-system
+  labels:
+    app: pay-merchant
+spec:
+  selector:
+    app: pay-merchant
+  ports:
+  - port: 8081
+    targetPort: 8081
+    protocol: TCP
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pay-gateway
+  namespace: pay-system
+  labels:
+    app: pay-gateway
+spec:
+  selector:
+    app: pay-gateway
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+  type: LoadBalancer

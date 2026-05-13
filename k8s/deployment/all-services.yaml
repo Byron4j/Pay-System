@@ -1,0 +1,360 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pay-gateway
+  namespace: pay-system
+  labels:
+    app: pay-gateway
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pay-gateway
+  template:
+    metadata:
+      labels:
+        app: pay-gateway
+    spec:
+      containers:
+      - name: pay-gateway
+        image: registry.example.com/pay-system/pay-gateway:v1.0.0
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pay-merchant
+  namespace: pay-system
+  labels:
+    app: pay-merchant
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pay-merchant
+  template:
+    metadata:
+      labels:
+        app: pay-merchant
+    spec:
+      containers:
+      - name: pay-merchant
+        image: registry.example.com/pay-system/pay-merchant:v1.0.0
+        ports:
+        - containerPort: 8081
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        env:
+        - name: SPRING_DATASOURCE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: pay-config
+              key: db.url
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: pay-secret
+              key: db.username
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pay-secret
+              key: db.password
+        - name: SPRING_REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: pay-config
+              key: redis.host
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          initialDelaySeconds: 30
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8081
+          initialDelaySeconds: 15
+          periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pay-order
+  namespace: pay-system
+  labels:
+    app: pay-order
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pay-order
+  template:
+    metadata:
+      labels:
+        app: pay-order
+    spec:
+      containers:
+      - name: pay-order
+        image: registry.example.com/pay-system/pay-order:v1.0.0
+        ports:
+        - containerPort: 8082
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        env:
+        - name: SPRING_DATASOURCE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: pay-config
+              key: db.url
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: pay-secret
+              key: db.username
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pay-secret
+              key: db.password
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8082
+          initialDelaySeconds: 30
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8082
+          initialDelaySeconds: 15
+          periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pay-recon
+  namespace: pay-system
+  labels:
+    app: pay-recon
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pay-recon
+  template:
+    metadata:
+      labels:
+        app: pay-recon
+    spec:
+      containers:
+      - name: pay-recon
+        image: registry.example.com/pay-system/pay-recon:v1.0.0
+        ports:
+        - containerPort: 8084
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        env:
+        - name: SPRING_DATASOURCE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: pay-config
+              key: db.url
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: pay-secret
+              key: db.username
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pay-secret
+              key: db.password
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8084
+          initialDelaySeconds: 45
+          periodSeconds: 20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pay-settlement
+  namespace: pay-system
+  labels:
+    app: pay-settlement
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pay-settlement
+  template:
+    metadata:
+      labels:
+        app: pay-settlement
+    spec:
+      containers:
+      - name: pay-settlement
+        image: registry.example.com/pay-system/pay-settlement:v1.0.0
+        ports:
+        - containerPort: 8085
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        env:
+        - name: SPRING_DATASOURCE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: pay-config
+              key: db.url
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: pay-secret
+              key: db.username
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pay-secret
+              key: db.password
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8085
+          initialDelaySeconds: 45
+          periodSeconds: 20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pay-risk
+  namespace: pay-system
+  labels:
+    app: pay-risk
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pay-risk
+  template:
+    metadata:
+      labels:
+        app: pay-risk
+    spec:
+      containers:
+      - name: pay-risk
+        image: registry.example.com/pay-system/pay-risk:v1.0.0
+        ports:
+        - containerPort: 8086
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        env:
+        - name: SPRING_REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: pay-config
+              key: redis.host
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8086
+          initialDelaySeconds: 30
+          periodSeconds: 15
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pay-admin
+  namespace: pay-system
+  labels:
+    app: pay-admin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pay-admin
+  template:
+    metadata:
+      labels:
+        app: pay-admin
+    spec:
+      containers:
+      - name: pay-admin
+        image: registry.example.com/pay-system/pay-admin:v1.0.0
+        ports:
+        - containerPort: 8087
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        env:
+        - name: SPRING_DATASOURCE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: pay-config
+              key: db.url
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: pay-secret
+              key: db.username
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pay-secret
+              key: db.password
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8087
+          initialDelaySeconds: 30
+          periodSeconds: 15
