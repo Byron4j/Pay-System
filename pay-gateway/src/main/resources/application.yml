@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: pay-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: pay-merchant
+          uri: lb://pay-merchant
+          predicates:
+            - Path=/api/merchant/**
+        - id: pay-order
+          uri: lb://pay-order
+          predicates:
+            - Path=/api/order/**
+        - id: pay-payment
+          uri: lb://pay-payment
+          predicates:
+            - Path=/api/payment/**, /api/callback/**
+      discovery:
+        locator:
+          enabled: true
+
+server:
+  port: 8080

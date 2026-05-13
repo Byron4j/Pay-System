@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: pay-recon
+  datasource:
+    url: jdbc:mysql://localhost:3306/pay_system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+server:
+  port: 8084

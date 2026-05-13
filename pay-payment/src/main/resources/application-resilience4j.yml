@@ -1,0 +1,52 @@
+resilience4j:
+  circuitbreaker:
+    instances:
+      paymentService:
+        registerHealthIndicator: true
+        slidingWindowSize: 20
+        minimumNumberOfCalls: 10
+        permittedNumberOfCallsInHalfOpenState: 5
+        waitDurationInOpenState: 30s
+        failureRateThreshold: 50
+        slowCallRateThreshold: 80
+        slowCallDurationThreshold: 3s
+      channelService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 40
+  retry:
+    instances:
+      channelRetry:
+        maxAttempts: 3
+        waitDuration: 2s
+        retryExceptions:
+          - java.net.SocketTimeoutException
+          - java.net.ConnectException
+      notifyRetry:
+        maxAttempts: 5
+        waitDuration: 5s
+        exponentialBackoffMultiplier: 2
+  timelimiter:
+    instances:
+      channelTimeout:
+        timeoutDuration: 15s
+        cancelRunningFuture: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 0.1

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支付系统运营后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; }
+        .header { background: #001529; color: white; padding: 0 24px; height: 64px; display: flex; align-items: center; }
+        .header h1 { font-size: 20px; font-weight: 500; }
+        .container { display: flex; min-height: calc(100vh - 64px); }
+        .sidebar { width: 200px; background: #001529; color: white; padding-top: 16px; }
+        .sidebar a { display: block; padding: 12px 24px; color: rgba(255,255,255,0.65); text-decoration: none; transition: all 0.3s; }
+        .sidebar a:hover, .sidebar a.active { color: white; background: #1890ff; }
+        .content { flex: 1; padding: 24px; }
+        .card { background: white; border-radius: 4px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .card h3 { margin-bottom: 16px; font-size: 16px; color: #333; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 24px; }
+        .stat-card { background: white; border-radius: 4px; padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .stat-card .title { color: #666; font-size: 14px; margin-bottom: 8px; }
+        .stat-card .value { font-size: 28px; font-weight: 600; color: #333; }
+        .stat-card .trend { font-size: 12px; margin-top: 8px; }
+        .trend.up { color: #52c41a; }
+        .trend.down { color: #f5222d; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        th { background: #fafafa; font-weight: 500; color: #333; }
+        .badge { padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+        .badge.success { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+        .badge.warning { background: #fffbe6; color: #faad14; border: 1px solid #ffe58f; }
+        .badge.error { background: #fff1f0; color: #f5222d; border: 1px solid #ffa39e; }
+        .btn { padding: 4px 12px; border: 1px solid #d9d9d9; border-radius: 4px; background: white; cursor: pointer; }
+        .btn:hover { border-color: #1890ff; color: #1890ff; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>支付系统运营后台</h1>
+    </div>
+    <div class="container">
+        <div class="sidebar">
+            <a href="#" class="active">总览</a>
+            <a href="#">商户管理</a>
+            <a href="#">交易查询</a>
+            <a href="#">对账管理</a>
+            <a href="#">结算管理</a>
+            <a href="#">风控配置</a>
+            <a href="#">系统监控</a>
+        </div>
+        
+        <div class="content">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="title">今日交易金额</div>
+                    <div class="value">¥1,258,000</div>
+                    <div class="trend up">↑ 12.5% 较昨日</div>
+                </div>
+                <div class="stat-card">
+                    <div class="title">今日交易笔数</div>
+                    <div class="value">12,580</div>
+                    <div class="trend up">↑ 8.3% 较昨日</div>
+                </div>
+                <div class="stat-card">
+                    <div class="title">商户总数</div>
+                    <div class="value">256</div>
+                    <div class="trend up">↑ 5 今日新增</div>
+                </div>
+                <div class="stat-card">
+                    <div class="title">成功率</div>
+                    <div class="value">95.4%</div>
+                    <div class="trend down">↓ 0.2% 较昨日</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>最近交易</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>支付单号</th>
+                            <th>商户</th>
+                            <th>金额</th>
+                            <th>渠道</th>
+                            <th>状态</th>
+                            <th>时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>PAY20240101120001</td>
+                            <td>测试商户A</td>
+                            <td>¥1,000.00</td>
+                            <td>微信支付</td>
+                            <td><span class="badge success">成功</span></td>
+                            <td>2024-01-01 12:00:01</td>
+                            <td><button class="btn">查看</button></td>
+                        </tr>
+                        <tr>
+                            <td>PAY20240101120002</td>
+                            <td>测试商户B</td>
+                            <td>¥2,500.00</td>
+                            <td>支付宝</td>
+                            <td><span class="badge warning">处理中</span></td>
+                            <td>2024-01-01 12:00:02</td>
+                            <td><button class="btn">查看</button></td>
+                        </tr>
+                        <tr>
+                            <td>PAY20240101120003</td>
+                            <td>测试商户C</td>
+                            <td>¥500.00</td>
+                            <td>微信支付</td>
+                            <td><span class="badge error">失败</span></td>
+                            <td>2024-01-01 12:00:03</td>
+                            <td><button class="btn">查看</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h3>系统健康</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>服务</th>
+                            <th>状态</th>
+                            <th>CPU</th>
+                            <th>内存</th>
+                            <th>QPS</th>
+                            <th>延迟</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>pay-gateway</td>
+                            <td><span class="badge success">运行中</span></td>
+                            <td>45%</td>
+                            <td>62%</td>
+                            <td>1,200</td>
+                            <td>15ms</td>
+                        </tr>
+                        <tr>
+                            <td>pay-payment</td>
+                            <td><span class="badge success">运行中</span></td>
+                            <td>52%</td>
+                            <td>58%</td>
+                            <td>8,500</td>
+                            <td>23ms</td>
+                        </tr>
+                        <tr>
+                            <td>pay-order</td>
+                            <td><span class="badge success">运行中</span></td>
+                            <td>38%</td>
+                            <td>45%</td>
+                            <td>3,200</td>
+                            <td>12ms</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
